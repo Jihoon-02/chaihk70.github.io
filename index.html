@@ -2009,13 +2009,20 @@
         featured: true,
         cover: "images/Personal/20261125_The Last Harbor/Desert_main.png",
         media: [
-          { type: "image", src: "images/Personal/20261125_The Last Harbor/Desert_ex.png", title: "The Last Harbor - Project Overview" },
+          { type: "image", src: "images/Personal/20261125_The Last Harbor/Desert_ex.png?v=20261201-135538", title: "The Last Harbor - Project Overview" },
           { type: "image", src: "images/Personal/20261125_The Last Harbor/Desert_main.png", title: "The Last Harbor - Main View" },
           { type: "image", src: "images/Personal/20261125_The Last Harbor/Desert_b.png", title: "The Last Harbor - View 2" },
           { type: "image", src: "images/Personal/20261125_The Last Harbor/Desert_a.png", title: "The Last Harbor - View 3" },
           { type: "image", src: "images/Personal/20261125_The Last Harbor/Desert_c.png", title: "The Last Harbor - View 4" },
           { type: "image", src: "images/Personal/20261125_The Last Harbor/Desert_e.png", title: "The Last Harbor - View 5" },
-          { type: "image", src: "images/Personal/20261125_The Last Harbor/Desert_ref.png", title: "The Last Harbor - Reference Board" }
+          { type: "image", src: "images/Personal/20261125_The Last Harbor/Desert_ref.png?v=20261201-135044", title: "The Last Harbor - Reference Board" },
+          { type: "image", src: "images/Personal/20261125_The Last Harbor/Desert_hull.png", title: "The Last Harbor - Hull Breakdown" },
+          {
+            type: "image",
+            src: "images/Personal/20261125_The Last Harbor/Desert_gif.gif",
+            thumbnail: "images/Personal/20261125_The Last Harbor/Desert_main.png",
+            title: "The Last Harbor - Scene Progression (GIF)"
+          }
         ]
       },
       {
@@ -3023,10 +3030,12 @@
       selectors.mediaStrip.style.setProperty("--preview-count", Math.max(project.media.length, 1));
       selectors.mediaStrip.innerHTML = project.media.map((media, index) => {
         const active = index === state.lightbox.mediaIndex ? "is-active" : "";
-        const thumb = media.type === "youtube" ? getYoutubeThumb(media.youtubeId || project.youtubeId) : media.src;
+        const thumb = media.thumbnail || (media.type === "youtube" ? getYoutubeThumb(media.youtubeId || project.youtubeId) : media.src);
+        const isGif = media.src?.endsWith(".gif");
         return `
           <button class="${active}" data-media-index="${index}" aria-label="${escapeAttribute(media.title || project.title)}">
             ${thumb ? `<img src="${escapeAttribute(thumb)}" alt="" loading="lazy" onerror="this.classList.add('hidden');">` : `<span class="grid h-full w-full place-items-center bg-panel"><i class="fa-brands fa-youtube"></i></span>`}
+            ${isGif ? '<span class="absolute bottom-1 right-1 bg-black/80 px-1.5 py-0.5 text-xs font-semibold text-white" aria-hidden="true">GIF</span>' : ""}
           </button>
         `;
       }).join("");
