@@ -953,6 +953,11 @@
       border: 0;
     }
 
+    .project-media-shell iframe,
+    .project-media-shell .project-main-video {
+      pointer-events: none;
+    }
+
     .about-layout {
       --about-photo-width: clamp(28.25rem, 29.25vw, 34.75rem);
       --about-copy-width: clamp(42.375rem, 43.875vw, 52.125rem);
@@ -2854,7 +2859,7 @@
         if (youtubeId && youtubeId !== "VIDEO_ID_HERE") {
           selectors.mediaShell.innerHTML = `
             <div class="project-main-frame bg-black">
-              <iframe src="https://www.youtube.com/embed/${escapeAttribute(youtubeId)}?rel=0&amp;autoplay=1&amp;mute=1&amp;playsinline=1" width="1920" height="1080" title="${escapeAttribute(media.title || project.title)}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+              <iframe src="https://www.youtube.com/embed/${escapeAttribute(youtubeId)}?autoplay=1&amp;mute=1&amp;controls=0&amp;disablekb=1&amp;playsinline=1&amp;loop=1&amp;playlist=${escapeAttribute(youtubeId)}&amp;rel=0" width="1920" height="1080" title="${escapeAttribute(media.title || project.title)}" tabindex="-1" allow="autoplay; encrypted-media"></iframe>
             </div>
           `;
           fitProjectMainFrame();
