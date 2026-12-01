@@ -663,7 +663,8 @@
       transition: none;
     }
 
-    .project-media-shell .project-main-image {
+    .project-media-shell .project-main-image,
+    .project-media-shell .project-main-video {
       display: block;
       max-width: 100% !important;
       max-height: 100% !important;
@@ -2019,6 +2020,12 @@
           { type: "image", src: "images/Personal/20261125_The Last Harbor/Desert_Material.png", title: "The Last Harbor - Master Material" },
           { type: "image", src: "images/Personal/20261125_The Last Harbor/Desert_hull.png?v=20261201-163314", title: "The Last Harbor - Hull Breakdown" },
           {
+            type: "video",
+            src: "images/Personal/20261125_The Last Harbor/Desert_progression_1080p.mp4",
+            thumbnail: "images/Personal/20261125_The Last Harbor/Desert_main.png",
+            title: "The Last Harbor - Scene Progression (1080p MP4)"
+          },
+          {
             type: "image",
             src: "images/Personal/20261125_The Last Harbor/Desert_gif.gif",
             thumbnail: "images/Personal/20261125_The Last Harbor/Desert_main.png",
@@ -2737,6 +2744,16 @@
       selectors.mediaShell.closest(".project-media-stage")?.style.removeProperty("--mobile-media-height");
       selectors.mediaShell.closest(".project-media-stage")?.style.removeProperty("--mobile-heading-height");
 
+      if (media.type === "video") {
+        selectors.mediaShell.innerHTML = `
+          <div class="project-main-frame">
+            <video class="project-main-video" src="${escapeAttribute(media.src)}" poster="${escapeAttribute(media.thumbnail)}" width="1920" height="1080" aria-label="${escapeAttribute(media.title || project.title)}" autoplay muted loop playsinline></video>
+          </div>
+        `;
+        fitProjectMainFrame();
+        return;
+      }
+
       if (media.type === "youtube") {
         const youtubeId = media.youtubeId || project.youtubeId;
         if (youtubeId && youtubeId !== "VIDEO_ID_HERE") {
@@ -2942,22 +2959,25 @@
 
     function fitProjectMainFrame() {
       const frame = selectors.mediaShell.querySelector(".project-main-frame");
-      const image = selectors.mediaShell.querySelector(".project-main-image");
-      if (!frame || !image || !image.naturalWidth || !image.naturalHeight) return;
+      if (!frame) return;
+      const media = frame.querySelector("img, video");
+      const width = media?.naturalWidth ?? (media?.videoWidth || media?.width);
+      const height = media?.naturalHeight ?? (media?.videoHeight || media?.height);
+      if (!width || !height) return;
 
       const availableWidth = selectors.mediaShell.clientWidth;
-      const imageRatio = image.naturalWidth / image.naturalHeight;
+      const mediaRatio = width / height;
 
       if (isMobileLightboxView()) {
         if (!availableWidth) return;
         const viewportHeight = window.visualViewport?.height || window.innerHeight;
         const maxHeight = Math.max(150, viewportHeight * .44);
         let frameWidth = availableWidth;
-        let frameHeight = frameWidth / imageRatio;
+        let frameHeight = frameWidth / mediaRatio;
 
         if (frameHeight > maxHeight) {
           frameHeight = maxHeight;
-          frameWidth = frameHeight * imageRatio;
+          frameWidth = frameHeight * mediaRatio;
         }
 
         frame.style.width = `${Math.floor(frameWidth)}px`;
@@ -2982,12 +3002,12 @@
       let frameWidth = availableWidth;
       let frameHeight = availableHeight;
 
-      if (shellRatio > imageRatio) {
+      if (shellRatio > mediaRatio) {
         frameHeight = availableHeight;
-        frameWidth = frameHeight * imageRatio;
+        frameWidth = frameHeight * mediaRatio;
       } else {
         frameWidth = availableWidth;
-        frameHeight = frameWidth / imageRatio;
+        frameHeight = frameWidth / mediaRatio;
       }
 
       frame.style.width = `${Math.floor(frameWidth)}px`;
@@ -3032,11 +3052,11 @@
       selectors.mediaStrip.innerHTML = project.media.map((media, index) => {
         const active = index === state.lightbox.mediaIndex ? "is-active" : "";
         const thumb = media.thumbnail || (media.type === "youtube" ? getYoutubeThumb(media.youtubeId || project.youtubeId) : media.src);
-        const isGif = media.src?.endsWith(".gif");
+        const format = media.type === "video" ? "MP4" : media.src?.endsWith(".gif") ? "GIF" : "";
         return `
           <button class="${active}" data-media-index="${index}" aria-label="${escapeAttribute(media.title || project.title)}">
             ${thumb ? `<img src="${escapeAttribute(thumb)}" alt="" loading="lazy" onerror="this.classList.add('hidden');">` : `<span class="grid h-full w-full place-items-center bg-panel"><i class="fa-brands fa-youtube"></i></span>`}
-            ${isGif ? '<span class="absolute bottom-1 right-1 bg-black/80 px-1.5 py-0.5 text-xs font-semibold text-white" aria-hidden="true">GIF</span>' : ""}
+            ${format ? `<span class="absolute bottom-1 right-1 bg-black/80 px-1.5 py-0.5 text-xs font-semibold text-white" aria-hidden="true">${format}</span>` : ""}
           </button>
         `;
       }).join("");
@@ -3175,6 +3195,7 @@
       if (state.zoom.open) {
         closeZoom();
       }
+      selectors.mediaShell.querySelector("video")?.pause();
       selectors.lightbox.classList.add("hidden");
       document.body.classList.remove("lightbox-open");
       const returnSection = state.lightbox.returnSection;
