@@ -178,6 +178,10 @@
       transform: translate(-50%, -50%);
     }
 
+    .hero-media iframe:not(.is-playing) {
+      opacity: 0;
+    }
+
     .hero-media::after {
       content: "";
       position: absolute;
@@ -1725,8 +1729,8 @@
   <main>
     <section id="hero" class="section-view is-active">
       <div class="hero-media" aria-hidden="true">
-        <img src="images/Personal/20260302_Antique Fireplace/main.png" alt="">
-        <iframe src="https://www.youtube.com/embed/egbFWcBxmlk?autoplay=1&amp;mute=1&amp;loop=1&amp;playlist=egbFWcBxmlk&amp;controls=0&amp;playsinline=1&amp;rel=0&amp;modestbranding=1&amp;vq=hd2160" title="Portfolio showreel" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+        <img id="heroShowreelPoster" src="images/Personal/20260302_Antique Fireplace/main.png" alt="">
+        <iframe id="heroShowreel" title="Portfolio showreel" tabindex="-1" allow="autoplay; encrypted-media" allowfullscreen></iframe>
       </div>
 
       <div class="hero-outline left">ENV</div>
@@ -1926,6 +1930,101 @@
       <img id="zoomImage" src="" alt="">
     </div>
   </div>
+
+  <script id="heroShowreelScript">
+    (() => {
+      const videos = [
+        { id: "egbFWcBxmlk", poster: "images/Personal/20260302_Antique Fireplace/main.png" },
+        { id: "UILWohVoe7w", poster: "images/Personal/20261125_The Last Harbor/Desert_main.png" }
+      ];
+      const storageKey = "portfolio.hero.playedVideos";
+      const frame = document.getElementById("heroShowreel");
+      const poster = document.getElementById("heroShowreelPoster");
+      let playedIds = [];
+      let hasPlayed = false;
+      let consecutiveErrors = 0;
+
+      function pickVideo() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(storageKey));
+          if (Array.isArray(saved)) {
+            playedIds = [...new Set(saved.filter((id) => videos.some((video) => video.id === id)))];
+          }
+        } catch {
+          // Keep the current round in memory when storage is unavailable.
+        }
+
+        let remaining = videos.filter((video) => !playedIds.includes(video.id));
+        if (!remaining.length) {
+          const lastId = playedIds[playedIds.length - 1];
+          remaining = videos.length > 1 ? videos.filter((video) => video.id !== lastId) : videos;
+          playedIds = [];
+        }
+        const video = remaining[Math.floor(Math.random() * remaining.length)];
+        playedIds.push(video.id);
+        try {
+          localStorage.setItem(storageKey, JSON.stringify(playedIds));
+        } catch {
+          // Continue rotating within this page.
+        }
+        poster.src = video.poster;
+        return video.id;
+      }
+
+      function playNext(player) {
+        hasPlayed = false;
+        frame.classList.remove("is-playing");
+        player.loadVideoById(pickVideo());
+      }
+
+      function showPlayingVideo() {
+        hasPlayed = true;
+        consecutiveErrors = 0;
+        frame.classList.add("is-playing");
+      }
+
+      const parameters = new URLSearchParams({
+        autoplay: "1", mute: "1", controls: "0", playsinline: "1",
+        rel: "0", disablekb: "1", enablejsapi: "1", vq: "hd2160"
+      });
+      if (location.origin !== "null") parameters.set("origin", location.origin);
+      frame.src = `https://www.youtube.com/embed/${pickVideo()}?${parameters}`;
+
+      window.onYouTubeIframeAPIReady = () => {
+        const YT = window.YT;
+        new YT.Player(frame, {
+          events: {
+            onReady({ target }) {
+              target.mute();
+              if (target.getPlayerState() === YT.PlayerState.PLAYING) {
+                showPlayingVideo();
+              } else {
+                target.playVideo();
+              }
+            },
+            onStateChange({ data, target }) {
+              if (data === YT.PlayerState.PLAYING) {
+                showPlayingVideo();
+              } else if (data === YT.PlayerState.ENDED && hasPlayed) {
+                playNext(target);
+              }
+            },
+            onError({ target }) {
+              hasPlayed = false;
+              frame.classList.remove("is-playing");
+              consecutiveErrors += 1;
+              if (consecutiveErrors < videos.length) playNext(target);
+            }
+          }
+        });
+      };
+
+      const apiScript = document.createElement("script");
+      apiScript.src = "https://www.youtube.com/iframe_api";
+      apiScript.async = true;
+      document.head.appendChild(apiScript);
+    })();
+  </script>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
