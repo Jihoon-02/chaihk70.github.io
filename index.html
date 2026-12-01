@@ -2109,6 +2109,7 @@
         featured: true,
         cover: "images/Personal/20261125_The Last Harbor/Desert_main.png",
         media: [
+          { type: "youtube", youtubeId: "UILWohVoe7w", title: "The Last Harbor - Portfolio Video" },
           { type: "image", src: "images/Personal/20261125_The Last Harbor/Desert_ex.png?v=20261201-205020", title: "The Last Harbor - Project Overview" },
           { type: "image", src: "images/Personal/20261125_The Last Harbor/Desert_main.png", title: "The Last Harbor - Main View" },
           { type: "image", src: "images/Personal/20261125_The Last Harbor/Desert_b.png", title: "The Last Harbor - View 2" },
@@ -2232,6 +2233,7 @@
         featured: true,
         cover: "images/Personal/20260302_Antique Fireplace/main.png",
         media: [
+          { type: "youtube", youtubeId: "egbFWcBxmlk", title: "Antique Fireplace - Portfolio Video" },
           { type: "image", src: "images/Personal/20260302_Antique Fireplace/main.png", title: "Main" },
           { type: "image", src: "images/Personal/20260302_Antique Fireplace/shot_0001_Ultra.png", title: "Shot 1" },
           { type: "image", src: "images/Personal/20260302_Antique Fireplace/shot_0002_Ultra.png", title: "Shot 2" },
@@ -2851,11 +2853,11 @@
         const youtubeId = media.youtubeId || project.youtubeId;
         if (youtubeId && youtubeId !== "VIDEO_ID_HERE") {
           selectors.mediaShell.innerHTML = `
-            <div class="relative h-full w-full overflow-hidden bg-black">
-              <iframe src="https://www.youtube.com/embed/${escapeAttribute(youtubeId)}?rel=0&autoplay=1" title="${escapeAttribute(media.title || project.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
-              <div class="absolute inset-0"></div>
+            <div class="project-main-frame bg-black">
+              <iframe src="https://www.youtube.com/embed/${escapeAttribute(youtubeId)}?rel=0&amp;autoplay=1&amp;mute=1&amp;playsinline=1" width="1920" height="1080" title="${escapeAttribute(media.title || project.title)}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
             </div>
           `;
+          fitProjectMainFrame();
         } else {
           selectors.mediaShell.innerHTML = `
             <div class="grid h-full w-full place-items-center border border-white/10 bg-panel p-8 text-center">
@@ -3053,7 +3055,7 @@
     function fitProjectMainFrame() {
       const frame = selectors.mediaShell.querySelector(".project-main-frame");
       if (!frame) return;
-      const media = frame.querySelector("img, video");
+      const media = frame.querySelector("img, video, iframe");
       const width = media?.naturalWidth ?? (media?.videoWidth || media?.width);
       const height = media?.naturalHeight ?? (media?.videoHeight || media?.height);
       if (!width || !height) return;
@@ -3145,7 +3147,7 @@
       selectors.mediaStrip.innerHTML = project.media.map((media, index) => {
         const active = index === state.lightbox.mediaIndex ? "is-active" : "";
         const thumb = media.thumbnail || (media.type === "youtube" ? getYoutubeThumb(media.youtubeId || project.youtubeId) : media.src);
-        const format = media.type === "video" ? "MP4" : media.src?.endsWith(".gif") ? "GIF" : "";
+        const format = media.type === "youtube" ? "YouTube" : media.type === "video" ? "MP4" : media.src?.endsWith(".gif") ? "GIF" : "";
         return `
           <button class="${active}" data-media-index="${index}" aria-label="${escapeAttribute(media.title || project.title)}">
             ${thumb ? `<img src="${escapeAttribute(thumb)}" alt="" loading="lazy" onerror="this.classList.add('hidden');">` : `<span class="grid h-full w-full place-items-center bg-panel"><i class="fa-brands fa-youtube"></i></span>`}
@@ -3288,7 +3290,7 @@
       if (state.zoom.open) {
         closeZoom();
       }
-      selectors.mediaShell.querySelector("video")?.pause();
+      selectors.mediaShell.replaceChildren();
       selectors.lightbox.classList.add("hidden");
       document.body.classList.remove("lightbox-open");
       const returnSection = state.lightbox.returnSection;
