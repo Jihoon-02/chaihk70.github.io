@@ -2435,6 +2435,7 @@
     };
 
     const sectionIds = ["hero", "works", "project", "about"];
+    const projectHashPrefix = "#work/";
     const selectors = {
       allGrid: document.getElementById("allGrid"),
       allSentinel: document.getElementById("allSentinel"),
@@ -2473,7 +2474,9 @@
       resetAllGrid();
       setupInfiniteScroll();
       loadRankSnapshot();
-      showSection(getInitialSection(), { scrollTop: true, replaceHash: true });
+      if (!openLinkedProject()) {
+        showSection(getInitialSection(), { scrollTop: true, replaceHash: true });
+      }
     }
 
     function normalizeProjectData() {
@@ -2625,7 +2628,11 @@
       window.addEventListener("pointermove", moveZoomDrag);
       window.addEventListener("pointerup", endZoomDrag);
 
-      window.addEventListener("hashchange", () => {
+      window.addEventListener("hashchange", (event) => {
+        if (openLinkedProject()) return;
+        if (state.lightbox.open && new URL(event.oldURL).hash.startsWith(projectHashPrefix)) {
+          closeLightbox({ skipReturn: true });
+        }
         const section = location.hash.replace("#", "");
         if (sectionIds.includes(section)) showSection(section, { scrollTop: false, replaceHash: true });
       });
@@ -2806,6 +2813,18 @@
     function getInitialSection() {
       const section = location.hash.replace("#", "");
       return sectionIds.includes(section) ? section : "hero";
+    }
+
+    function openLinkedProject() {
+      if (!location.hash.startsWith(projectHashPrefix)) return false;
+      const project = findProject(location.hash.slice(projectHashPrefix.length));
+      if (!project || project.category === "SKETCH") return false;
+
+      const section = isProjectSectionProject(project) ? "project" : "works";
+      const projectSet = section === "project" ? getProjectSectionProjects() : getAllFilteredProjects("ALL");
+      showSection(section, { scrollTop: true, replaceHash: true });
+      openLightbox(projectSet, project.id, { mode: section === "project" ? "project" : "all" });
+      return true;
     }
 
     function openCompanyLightbox(company) {
@@ -3313,6 +3332,10 @@
       state.lightbox.returnSection = null;
       state.lightbox.wheelLocked = false;
 
+      if (!options.skipReturn && location.hash.startsWith(projectHashPrefix)) {
+        history.replaceState(null, "", `#${state.activeSection}`);
+      }
+
       if (returnSection && !options.skipReturn) {
         showSection(returnSection, { scrollTop: true });
       }
@@ -3412,9 +3435,9 @@
       });
     }
 
-    function getAllFilteredProjects() {
+    function getAllFilteredProjects(filter = state.allFilter) {
       const works = projects.filter((project) => project.category !== "SKETCH" && !isProjectSectionProject(project));
-      const source = state.allFilter === "ALL" ? works : works.filter((project) => project.category === state.allFilter);
+      const source = filter === "ALL" ? works : works.filter((project) => project.category === filter);
       return [...source].sort((a, b) => new Date(b.publishedAt) - new Date(a.publishedAt));
     }
 
