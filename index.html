@@ -7,6 +7,7 @@
   <meta name="theme-color" content="#0b0b0f">
   <title>Jihoon Choi Portfolio</title>
 
+  <script defer src="assets/media-previews.js"></script>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -418,6 +419,10 @@
     .portfolio-card:hover img {
       transform: scale(1.025);
       filter: saturate(1.08) contrast(1.06);
+    }
+
+    .portfolio-card img:not([src]) {
+      visibility: hidden;
     }
 
     .portfolio-card .card-overlay {
@@ -1734,7 +1739,7 @@
   <main>
     <section id="hero" class="section-view is-active">
       <div class="hero-media" aria-hidden="true">
-        <img id="heroShowreelPoster" src="images/Personal/20260302_Antique Fireplace/main.png" alt="">
+        <img id="heroShowreelPoster" alt="" decoding="async" fetchpriority="high">
         <iframe id="heroShowreel" title="Portfolio showreel" tabindex="-1" allow="autoplay; encrypted-media" allowfullscreen></iframe>
       </div>
 
@@ -1794,7 +1799,7 @@
           <p class="about-kicker">About</p>
           <div class="about-visual-row">
           <figure class="about-photo-card">
-            <img src="images/About/Me.jpg" alt="Jihoon Choi portrait">
+            <img src="images/About/Me.jpg" alt="Jihoon Choi portrait" loading="lazy" decoding="async">
           </figure>
           <div class="about-copy">
             <strong>디테일을 통해 게임 세계에 설득력을 더하는<br>3D 배경 아티스트입니다.</strong>
@@ -1944,11 +1949,22 @@
         { id: "8OaOjizhw_4", poster: "images/Personal/20261124_Medieval Carriage/HighresScreenshot00019.png" }
       ];
       const storageKey = "portfolio.hero.playedVideos";
+      const hero = document.getElementById("hero");
       const frame = document.getElementById("heroShowreel");
       const poster = document.getElementById("heroShowreelPoster");
       let playedIds = [];
       let hasPlayed = false;
       let consecutiveErrors = 0;
+      let inView = false;
+      let started = false;
+      let player;
+
+      poster.addEventListener("error", () => {
+        if (!poster.dataset.originalSrc) return;
+        const original = poster.dataset.originalSrc;
+        delete poster.dataset.originalSrc;
+        poster.src = original;
+      });
 
       function pickVideo() {
         try {
@@ -1973,7 +1989,10 @@
         } catch {
           // Continue rotating within this page.
         }
-        poster.src = video.poster;
+        const cover = window.portfolioMediaPreviews?.[video.poster]?.cover;
+        if (cover) poster.dataset.originalSrc = video.poster;
+        else delete poster.dataset.originalSrc;
+        poster.src = cover || video.poster;
         return video.id;
       }
 
@@ -1989,65 +2008,84 @@
         frame.classList.add("is-playing");
       }
 
-      const parameters = new URLSearchParams({
-        autoplay: "1", mute: "1", controls: "0", playsinline: "1",
-        rel: "0", disablekb: "1", enablejsapi: "1", vq: "hd2160"
-      });
-      if (location.origin !== "null") parameters.set("origin", location.origin);
-      frame.src = `https://www.youtube.com/embed/${pickVideo()}?${parameters}`;
+      function shouldPlay() {
+        return inView && !document.hidden && !document.body.classList.contains("lightbox-open");
+      }
 
-      window.onYouTubeIframeAPIReady = () => {
-        const YT = window.YT;
-        new YT.Player(frame, {
-          events: {
-            onReady({ target }) {
-              target.mute();
-              if (target.getPlayerState() === YT.PlayerState.PLAYING) {
-                showPlayingVideo();
-              } else {
-                target.playVideo();
-              }
-            },
-            onStateChange({ data, target }) {
-              if (data === YT.PlayerState.PLAYING) {
-                showPlayingVideo();
-              } else if (data === YT.PlayerState.ENDED && hasPlayed) {
-                playNext(target);
-              }
-            },
-            onError({ target }) {
-              hasPlayed = false;
-              frame.classList.remove("is-playing");
-              consecutiveErrors += 1;
-              if (consecutiveErrors < videos.length) playNext(target);
-            }
-          }
+      function syncPlayback() {
+        if (!shouldPlay()) {
+          player?.pauseVideo();
+          return;
+        }
+        if (!started) startPlayer();
+        if (!player) return;
+
+        const playState = player.getPlayerState();
+        if (playState === window.YT.PlayerState.ENDED && hasPlayed) playNext(player);
+        else if (playState !== window.YT.PlayerState.PLAYING) player.playVideo();
+      }
+
+      function startPlayer() {
+        started = true;
+        const parameters = new URLSearchParams({
+          autoplay: "1", mute: "1", controls: "0", playsinline: "1",
+          rel: "0", disablekb: "1", enablejsapi: "1", vq: "hd2160"
         });
-      };
+        if (location.origin !== "null") parameters.set("origin", location.origin);
+        frame.src = `https://www.youtube.com/embed/${pickVideo()}?${parameters}`;
 
-      const apiScript = document.createElement("script");
-      apiScript.src = "https://www.youtube.com/iframe_api";
-      apiScript.async = true;
-      document.head.appendChild(apiScript);
+        window.onYouTubeIframeAPIReady = () => {
+          const YT = window.YT;
+          new YT.Player(frame, {
+            events: {
+              onReady({ target }) {
+                player = target;
+                player.mute();
+                if (player.getPlayerState() === YT.PlayerState.PLAYING && shouldPlay()) showPlayingVideo();
+                syncPlayback();
+              },
+              onStateChange({ data, target }) {
+                if (data === YT.PlayerState.PLAYING) {
+                  if (shouldPlay()) showPlayingVideo();
+                  else target.pauseVideo();
+                } else if (data === YT.PlayerState.ENDED && hasPlayed && shouldPlay()) {
+                  playNext(target);
+                }
+              },
+              onError({ target }) {
+                hasPlayed = false;
+                frame.classList.remove("is-playing");
+                consecutiveErrors += 1;
+                if (consecutiveErrors < videos.length && shouldPlay()) playNext(target);
+              }
+            }
+          });
+        };
+
+        const apiScript = document.createElement("script");
+        apiScript.src = "https://www.youtube.com/iframe_api";
+        apiScript.async = true;
+        document.head.appendChild(apiScript);
+      }
+
+      document.addEventListener("DOMContentLoaded", () => {
+        const observer = new IntersectionObserver(([entry]) => {
+          inView = entry.isIntersecting && entry.intersectionRatio >= .15;
+          syncPlayback();
+        }, { threshold: .15 });
+        observer.observe(hero);
+        new MutationObserver(syncPlayback).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+        document.addEventListener("visibilitychange", syncPlayback);
+      }, { once: true });
     })();
   </script>
 
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import {
-      getFirestore,
-      doc,
-      getDoc,
-      setDoc,
-      updateDoc,
-      increment,
-      serverTimestamp
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
     const EMAIL = "chaihk70@gmail.com";
     const PAGE_SIZE = 12;
     const RANK_SNAPSHOT_COLLECTION = "rankSnapshots";
     const IMAGE_VIEW_COLLECTION = "imageViews";
+    let firestore;
 
     const firebaseConfig = {
       apiKey: "YOUR_FIREBASE_API_KEY",
@@ -2436,6 +2474,17 @@
 
     const sectionIds = ["hero", "works", "project", "about"];
     const projectHashPrefix = "#work/";
+    const cardImageObserver = new IntersectionObserver((entries, observer) => {
+      if (state.lightbox.open) return;
+      for (const entry of entries) {
+        if (!entry.isIntersecting && entry.target.isConnected) continue;
+        observer.unobserve(entry.target);
+        if (entry.target.isConnected && entry.target.dataset.src) {
+          entry.target.src = entry.target.dataset.src;
+          delete entry.target.dataset.src;
+        }
+      }
+    }, { rootMargin: "96px 0px" });
     const selectors = {
       allGrid: document.getElementById("allGrid"),
       allSentinel: document.getElementById("allSentinel"),
@@ -2467,16 +2516,15 @@
     function init() {
       document.getElementById("year").textContent = new Date().getFullYear();
       normalizeProjectData();
-      setupFirebase();
       setupImageProtection();
       bindGlobalEvents();
       renderAllStaticSections();
       resetAllGrid();
       setupInfiniteScroll();
-      loadRankSnapshot();
       if (!openLinkedProject()) {
         showSection(getInitialSection(), { scrollTop: true, replaceHash: true });
       }
+      setupFirebase();
     }
 
     function normalizeProjectData() {
@@ -2487,18 +2535,28 @@
       });
     }
 
-    function setupFirebase() {
+    async function setupFirebase() {
       const configured = firebaseConfig.apiKey && !firebaseConfig.apiKey.startsWith("YOUR_");
       if (!configured) {
         return;
       }
 
       try {
+        const [{ initializeApp }, sdk] = await Promise.all([
+          import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"),
+          import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js")
+        ]);
+        firestore = sdk;
         const app = initializeApp(firebaseConfig);
-        state.db = getFirestore(app);
+        state.db = firestore.getFirestore(app);
       } catch (error) {
         console.warn("Firebase init skipped:", error);
+        return;
       }
+
+      loadRankSnapshot();
+      const project = getCurrentLightboxProject();
+      if (project) countMediaView(project, project.media[state.lightbox.mediaIndex]);
     }
 
     function setupImageProtection() {
@@ -2551,6 +2609,15 @@
       document.getElementById("lightboxPrev").addEventListener("click", () => moveLightboxProject(-1));
       document.getElementById("lightboxNext").addEventListener("click", () => moveLightboxProject(1));
       selectors.zoomClose.addEventListener("click", closeZoom);
+
+      selectors.mediaStrip.addEventListener("click", (event) => {
+        const button = event.target.closest("[data-media-index]");
+        if (!button) return;
+        const index = Number(button.dataset.mediaIndex);
+        if (index === state.lightbox.mediaIndex) return;
+        state.lightbox.mediaIndex = index;
+        renderLightbox();
+      });
 
       selectors.mediaStrip.addEventListener("wheel", (event) => {
         event.preventDefault();
@@ -2697,6 +2764,7 @@
 
     function resetAllGrid() {
       state.allRenderIndex = 0;
+      selectors.allGrid.querySelectorAll("img[data-src]").forEach((image) => cardImageObserver.unobserve(image));
       selectors.allGrid.innerHTML = "";
       updateWorksCount();
       appendAllGrid();
@@ -2747,12 +2815,16 @@
       const badgeHtml = badge ? `<span class="absolute right-3 top-3 z-10 rounded bg-white px-3 py-1 text-xs font-black text-ink">${escapeHtml(badge)}</span>` : "";
       const source = options.source || "category";
       const poster = getProjectPoster(project);
+      const preview = window.portfolioMediaPreviews?.[poster];
+      const dimensions = preview?.width ? ` width="${preview.width}" height="${preview.height}"` : "";
+      const aspect = preview?.width ? ` style="--thumbnail-aspect: ${preview.width / preview.height}"` : "";
+      const fallback = preview?.cover ? ` data-original-src="${escapeAttribute(poster)}"` : "";
       const image = poster
-        ? `<img src="${escapeAttribute(poster)}" alt="${escapeAttribute(project.title)}" class="absolute inset-0 h-full w-full object-cover" loading="lazy" onload="this.closest('.portfolio-card').style.setProperty('--thumbnail-aspect', this.naturalWidth / this.naturalHeight);" onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');">`
+        ? `<img data-src="${escapeAttribute(preview?.cover || poster)}"${fallback}${dimensions} alt="${escapeAttribute(project.title)}" class="absolute inset-0 h-full w-full object-cover" decoding="async" onload="this.closest('.portfolio-card').style.setProperty('--thumbnail-aspect', this.naturalWidth / this.naturalHeight);" onerror="if (this.dataset.originalSrc) { const original = this.dataset.originalSrc; delete this.dataset.originalSrc; this.src = original; } else { this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden'); }">`
         : "";
 
       return `
-        <article class="portfolio-card ${options.extraClass || ""}" data-project-id="${escapeAttribute(project.id)}" data-open-source="${escapeAttribute(source)}">
+        <article class="portfolio-card ${options.extraClass || ""}" data-project-id="${escapeAttribute(project.id)}" data-open-source="${escapeAttribute(source)}"${aspect}>
           ${rank}
           ${badgeHtml}
           ${image}
@@ -2774,6 +2846,8 @@
 
     function bindCardOpen(card) {
       card.dataset.bound = "true";
+      const image = card.querySelector("img[data-src]");
+      if (image && !state.lightbox.open) cardImageObserver.observe(image);
       card.addEventListener("click", () => {
         const project = findProject(card.dataset.projectId);
         const source = card.dataset.openSource || "category";
@@ -2839,6 +2913,7 @@
 
     function openLightbox(set, projectId, options = {}) {
       state.lightbox.open = true;
+      cardImageObserver.disconnect();
       state.lightbox.mode = options.mode || "category";
       state.lightbox.returnSection = options.returnSection || null;
       state.lightbox.set = set.length ? set : projects;
@@ -2907,7 +2982,7 @@
 
       selectors.mediaShell.innerHTML = `
         <div class="project-main-frame">
-          <img src="${escapeAttribute(media.src)}" alt="${escapeAttribute(media.title || project.title)}" class="project-main-image" data-zoom-src="${escapeAttribute(media.src)}" data-zoom-title="${escapeAttribute(media.title || project.title)}" loading="eager" onerror="this.closest('.project-main-frame').replaceWith(document.createTextNode('이미지를 불러올 수 없습니다.'));">
+          <img src="${escapeAttribute(media.src)}" alt="${escapeAttribute(media.title || project.title)}" class="project-main-image" data-zoom-src="${escapeAttribute(media.src)}" data-zoom-title="${escapeAttribute(media.title || project.title)}" loading="eager" fetchpriority="high" decoding="async" onerror="this.closest('.project-main-frame').replaceWith(document.createTextNode('이미지를 불러올 수 없습니다.'));">
         </div>
       `;
 
@@ -3176,27 +3251,28 @@
     }
 
     function renderMediaStrip(project) {
-      selectors.mediaStrip.style.setProperty("--preview-count", Math.max(project.media.length, 1));
-      selectors.mediaStrip.innerHTML = project.media.map((media, index) => {
-        const active = index === state.lightbox.mediaIndex ? "is-active" : "";
-        const thumb = media.thumbnail || (media.type === "youtube" ? getYoutubeThumb(media.youtubeId || project.youtubeId) : media.src);
-        const format = media.type === "youtube" ? "YouTube" : media.type === "video" ? "MP4" : media.src?.endsWith(".gif") ? "GIF" : "";
-        return `
-          <button class="${active}" data-media-index="${index}" aria-label="${escapeAttribute(media.title || project.title)}">
-            ${thumb ? `<img src="${escapeAttribute(thumb)}" alt="" loading="lazy" onerror="this.classList.add('hidden');">` : `<span class="grid h-full w-full place-items-center bg-panel"><i class="fa-brands fa-youtube"></i></span>`}
-            ${format ? `<span class="absolute bottom-1 right-1 bg-black/80 px-1.5 py-0.5 text-xs font-semibold text-white" aria-hidden="true">${format}</span>` : ""}
-          </button>
-        `;
-      }).join("");
+      if (selectors.mediaStrip.dataset.projectId !== project.id) {
+        selectors.mediaStrip.dataset.projectId = project.id;
+        selectors.mediaStrip.style.setProperty("--preview-count", Math.max(project.media.length, 1));
+        selectors.mediaStrip.innerHTML = project.media.map((media, index) => {
+          const original = media.thumbnail || (media.type === "youtube" ? getYoutubeThumb(media.youtubeId || project.youtubeId) : media.src);
+          const preview = window.portfolioMediaPreviews?.[original]?.thumbnail;
+          const thumb = preview || original;
+          const fallback = preview ? ` data-original-src="${escapeAttribute(original)}"` : "";
+          const format = media.type === "youtube" ? "YouTube" : media.type === "video" ? "MP4" : /\.gif(?:\?|$)/i.test(media.src) ? "GIF" : "";
+          return `
+            <button type="button" data-media-index="${index}" aria-label="${escapeAttribute(media.title || project.title)}">
+              ${thumb ? `<img src="${escapeAttribute(thumb)}"${fallback} alt="" loading="lazy" decoding="async" fetchpriority="low" onerror="if (this.dataset.originalSrc) { const original = this.dataset.originalSrc; delete this.dataset.originalSrc; this.src = original; } else { this.classList.add('hidden'); }">` : `<span class="grid h-full w-full place-items-center bg-panel"><i class="fa-brands fa-youtube"></i></span>`}
+              ${format ? `<span class="absolute bottom-1 right-1 bg-black/80 px-1.5 py-0.5 text-xs font-semibold text-white" aria-hidden="true">${format}</span>` : ""}
+            </button>
+          `;
+        }).join("");
+      }
 
-      selectors.mediaStrip.querySelectorAll("[data-media-index]").forEach((button) => {
-        button.addEventListener("click", () => {
-          state.lightbox.mediaIndex = Number(button.dataset.mediaIndex);
-          renderLightbox();
-        });
-      });
-
-      selectors.mediaStrip.querySelector(".is-active")?.scrollIntoView({ block: "nearest", inline: "center" });
+      selectors.mediaStrip.querySelector(".is-active")?.classList.remove("is-active");
+      const active = selectors.mediaStrip.querySelector(`[data-media-index="${state.lightbox.mediaIndex}"]`);
+      active?.classList.add("is-active");
+      active?.scrollIntoView({ block: "nearest", inline: "center" });
     }
 
     function openZoom(src, title = "Preview") {
@@ -3328,6 +3404,7 @@
       document.body.classList.remove("lightbox-open");
       const returnSection = state.lightbox.returnSection;
       state.lightbox.open = false;
+      document.querySelectorAll(".portfolio-card img[data-src]").forEach((image) => cardImageObserver.observe(image));
       state.lightbox.set = [];
       state.lightbox.returnSection = null;
       state.lightbox.wheelLocked = false;
@@ -3347,6 +3424,7 @@
 
     async function countMediaView(project, media) {
       if (!state.db || !media) return;
+      const { doc, setDoc, updateDoc, increment, serverTimestamp } = firestore;
       const imageId = getMediaId(project, media);
       const sessionKey = `viewed:${imageId}`;
       if (sessionStorage.getItem(sessionKey)) return;
@@ -3388,6 +3466,7 @@
         return;
       }
 
+      const { doc, getDoc } = firestore;
       const candidateDates = getRecentDateKeys(10);
       for (const dateKey of candidateDates) {
         try {
