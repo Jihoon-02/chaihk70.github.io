@@ -444,6 +444,7 @@
       aspect-ratio: 1;
       border: 0;
       padding: 0;
+      text-align: left;
     }
 
     .designer-grid .portfolio-card img {
@@ -457,6 +458,21 @@
     .designer-grid .portfolio-card:focus-visible {
       outline: 2px solid #27a9ff;
       outline-offset: -2px;
+    }
+
+    .designer-grid .portfolio-card .card-copy {
+      padding: clamp(.4rem, 1.25vw, 1.25rem);
+      overflow-wrap: anywhere;
+    }
+
+    .designer-grid .card-copy h3 {
+      font-size: clamp(.72rem, 1.8vw, 1.5rem);
+      line-height: 1.1;
+    }
+
+    .designer-grid .card-copy p {
+      font-size: clamp(.56rem, 1.15vw, .875rem);
+      line-height: 1.2;
     }
 
     .portfolio-card img:not([src]) {
@@ -475,7 +491,8 @@
       transition: opacity .28s ease, transform .28s ease;
     }
 
-    .portfolio-card:hover .hover-date {
+    .portfolio-card:hover .hover-date,
+    .designer-grid .portfolio-card:focus-visible .hover-date {
       opacity: 1;
       transform: translateY(0);
     }
@@ -520,13 +537,17 @@
     }
 
     .works-row .portfolio-card .card-copy,
-    .works-row .portfolio-card > span {
+    .works-row .portfolio-card > span,
+    .designer-grid .portfolio-card .card-copy,
+    .designer-grid .portfolio-card > span {
       opacity: 0;
       transform: translateY(.6rem);
     }
 
     .works-row .portfolio-card:hover .card-copy,
-    .works-row .portfolio-card:hover > span {
+    .works-row .portfolio-card:hover > span,
+    .designer-grid .portfolio-card:is(:hover, :focus-visible) .card-copy,
+    .designer-grid .portfolio-card:is(:hover, :focus-visible) > span {
       opacity: 1;
       transform: translateY(0);
     }
@@ -536,11 +557,18 @@
       transition: opacity .28s ease;
     }
 
-    .works-row .portfolio-card:hover .card-overlay {
+    .designer-grid .portfolio-card .card-overlay {
+      opacity: 0;
+      transition: opacity .28s ease;
+    }
+
+    .works-row .portfolio-card:hover .card-overlay,
+    .designer-grid .portfolio-card:is(:hover, :focus-visible) .card-overlay {
       opacity: 1;
     }
 
-    .works-row .portfolio-card .hover-date {
+    .works-row .portfolio-card .hover-date,
+    .designer-grid .portfolio-card .hover-date {
       color: #27a9ff;
     }
 
@@ -1382,6 +1410,20 @@
       }
 
       .works-row .portfolio-card .hover-date {
+        display: none;
+      }
+
+      .designer-grid .portfolio-card .card-copy {
+        opacity: 1;
+        transform: none;
+      }
+
+      .designer-grid .portfolio-card .card-overlay {
+        opacity: .7;
+      }
+
+      .designer-grid .portfolio-card .hover-date,
+      .designer-grid .portfolio-card > span {
         display: none;
       }
 
@@ -2910,13 +2952,13 @@
 
     function createProjectCard(project, options = {}) {
       const source = options.source || "category";
-      const imageOnly = source === "designer";
-      const tag = imageOnly ? "button" : "article";
-      const buttonAttributes = imageOnly ? ` type="button" aria-label="${escapeAttribute(project.title)}"` : "";
+      const isDesigner = source === "designer";
+      const tag = isDesigner ? "button" : "article";
+      const buttonAttributes = isDesigner ? ` type="button" aria-label="${escapeAttribute(project.title)}"` : "";
       const rank = options.rank ? `<span class="absolute left-3 top-3 z-10 rounded bg-paper px-3 py-1 text-xs font-black text-ink">#${options.rank}</span>` : "";
-      const badge = imageOnly ? "" : getProjectBadge(project);
+      const badge = getProjectBadge(project);
       const badgeHtml = badge ? `<span class="absolute right-3 top-3 z-10 rounded bg-white px-3 py-1 text-xs font-black text-ink">${escapeHtml(badge)}</span>` : "";
-      const status = !imageOnly && project.cardStatus ? `<p class="card-status">${escapeHtml(project.cardStatus)}</p>` : "";
+      const status = project.cardStatus ? `<p class="card-status">${escapeHtml(project.cardStatus)}</p>` : "";
       const poster = getProjectPoster(project);
       const preview = window.portfolioMediaPreviews?.[poster];
       const dimensions = preview?.width ? ` width="${preview.width}" height="${preview.height}"` : "";
@@ -2937,12 +2979,12 @@
               <p class="text-sm font-semibold">${escapeHtml(categoryMeta[project.category]?.folder || "")}</p>
             </div>
           </div>
-          ${imageOnly ? "" : `<div class="card-overlay absolute inset-0"></div>
+          <div class="card-overlay absolute inset-0"></div>
           <div class="card-copy absolute bottom-0 left-0 right-0 p-5">
             <p class="hover-date mb-2 text-xs font-semibold uppercase tracking-[.22em] text-gold">${formatDate(project.publishedAt)}</p>
             <h3 class="text-2xl font-black text-white">${escapeHtml(project.title)}</h3>
             <p class="mt-1 text-sm text-neutral-300">${escapeHtml(project.subtitle || categoryMeta[project.category]?.label || "")}</p>
-          </div>`}
+          </div>
           ${status}
         </${tag}>
       `;
