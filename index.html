@@ -2218,10 +2218,10 @@
         category: "DESIGNER",
         title: "Broken Tiles",
         subtitle: "Substance Designer",
-        description: "깨진 타일의 균열과 마모된 표면, 틈 사이에 쌓인 흔적을 표현한 머티리얼 스터디입니다.",
+        description: "오래된 바닥 타일의 마모와 파손을 표현한 머티리얼 스터디입니다. 팔각 타일과 작은 사각 타일이 반복되는 패턴에 색과 문양의 차이를 주고, 가는 균열부터 타일이 깨져 바탕이 드러난 부분까지 손상 정도에 따라 표면을 다듬었습니다. 파손부에 돌 부스러기와 낙엽을 더해 오래 방치된 바닥의 느낌을 살렸습니다.",
         info: {
-          role: "Material Art",
-          pipeline: "Substance Designer"
+          scope: "Procedural Tile Material · Damage Variations",
+          focus: "Tile Pattern · Cracks · Chipped Edges"
         },
         publishedAt: "2026-12-11",
         cover: "images/Personal/20261211_Broken Tiles/Half_Thumbnail.png",
@@ -3366,11 +3366,12 @@
 
     function renderProjectInfo(project, media) {
       const category = getProjectDetailLabel(project);
+      const isDesigner = project.category === "DESIGNER";
       const details = {
-        role: project.info?.role || "Full Pipeline",
-        scope: project.info?.scope || "Modeling · Material Authoring · Lighting · Scene Composition",
-        focus: project.info?.focus || "Silhouette · Material Definition · Mood",
-        pipeline: project.info?.pipeline || "3ds Max → ZBrush → Marmoset → Substance Painter → UE5"
+        role: project.info?.role || (isDesigner ? "Material Art" : "Full Pipeline"),
+        scope: project.info?.scope || (isDesigner ? "Procedural Material Authoring" : "Modeling · Material Authoring · Lighting · Scene Composition"),
+        focus: project.info?.focus || (isDesigner ? "Pattern · Surface Detail · Material Variation" : "Silhouette · Material Definition · Mood"),
+        software: isDesigner ? "Substance Designer" : (project.info?.pipeline || "3ds Max → ZBrush → Marmoset → Substance Painter → UE5")
       };
       selectors.lightboxInfo.innerHTML = `
         <p class="project-info-copy">
@@ -3391,8 +3392,8 @@
             <dd>${escapeHtml(details.focus)}</dd>
           </div>
           <div>
-            <dt>Pipeline</dt>
-            <dd>${escapeHtml(details.pipeline)}</dd>
+            <dt>${isDesigner ? "Software" : "Pipeline"}</dt>
+            <dd>${escapeHtml(details.software)}</dd>
           </div>
         </dl>
       `;
