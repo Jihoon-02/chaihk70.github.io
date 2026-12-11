@@ -317,6 +317,12 @@
       padding-bottom: 5rem;
     }
 
+    .designer-section {
+      min-height: 0;
+      border-top: 1px solid rgba(255, 255, 255, .10);
+      padding-bottom: clamp(2rem, 4.5vw, 4rem);
+    }
+
     .works-frame {
       width: 100%;
     }
@@ -345,6 +351,11 @@
 
     .project-title {
       font-size: clamp(calc(5.3rem - 8pt), calc(6.35vw - 8pt), calc(8.2rem - 8pt));
+    }
+
+    .works-title.designer-title {
+      font-size: clamp(1.9rem, 6.3vw, 7.3rem);
+      line-height: .86;
     }
 
     .works-head-line {
@@ -419,6 +430,33 @@
     .portfolio-card:hover img {
       transform: scale(1.025);
       filter: saturate(1.08) contrast(1.06);
+    }
+
+    .designer-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: .25rem;
+    }
+
+    .designer-grid .portfolio-card {
+      min-height: 0;
+      width: 100%;
+      aspect-ratio: 1;
+      border: 0;
+      padding: 0;
+    }
+
+    .designer-grid .portfolio-card img {
+      object-fit: contain;
+    }
+
+    .designer-grid .portfolio-card:hover img {
+      filter: none;
+    }
+
+    .designer-grid .portfolio-card:focus-visible {
+      outline: 2px solid #27a9ff;
+      outline-offset: -2px;
     }
 
     .portfolio-card img:not([src]) {
@@ -1730,6 +1768,7 @@
 
       <nav class="hide-scrollbar flex items-center gap-5 overflow-x-auto sm:gap-8" aria-label="Primary navigation">
         <button class="nav-link" data-section-link="works">Works</button>
+        <button class="nav-link" data-section-link="designer">Substance Designer</button>
         <button class="nav-link" data-section-link="project">Project</button>
         <button class="nav-link" data-section-link="about">About</button>
       </nav>
@@ -1776,6 +1815,16 @@
         </div>
         <div id="allGrid" class="works-grid"></div>
         <div id="allSentinel" class="h-12"></div>
+      </div>
+    </section>
+
+    <section id="designer" class="section-view works-section designer-section" aria-labelledby="designerTitle">
+      <div class="works-frame">
+        <div class="works-head">
+          <h2 id="designerTitle" class="works-title designer-title">Substance <span>Designer</span></h2>
+          <div class="works-head-line" aria-hidden="true"></div>
+        </div>
+        <div id="designerGrid" class="designer-grid"></div>
       </div>
     </section>
 
@@ -2100,12 +2149,30 @@
       PERSONAL: { label: "Personal Works", section: "personal", folder: "images/Personal/" },
       PROFESSIONAL: { label: "Professional", section: "professional", folder: "images/Professional/" },
       SKETCH: { label: "Sketch Note", section: "sketch", folder: "images/Sketch/" },
-      DESIGNER: { label: "Designer", section: "designer", folder: "images/Designer/" },
+      DESIGNER: { label: "Substance Designer", section: "designer", folder: "images/Designer/" },
       RELIGHT: { label: "Re:Lighting", section: "relight", folder: "images/ReLighting/" }
     };
     const CATEGORY_ORDER = ["PERSONAL", "PROFESSIONAL", "SKETCH", "DESIGNER", "RELIGHT"];
 
     const projects = [
+      {
+        id: "designer-broken-tiles",
+        category: "DESIGNER",
+        title: "Broken Tiles",
+        subtitle: "Substance Designer",
+        description: "깨진 타일의 균열과 마모된 표면, 틈 사이에 쌓인 흔적을 표현한 머티리얼 스터디입니다.",
+        info: {
+          role: "Material Art",
+          pipeline: "Substance Designer"
+        },
+        publishedAt: "2026-12-11",
+        cover: "images/Personal/20261211_Broken Tiles/Half_Thumbnail.png",
+        media: [
+          { type: "image", src: "images/Personal/20261211_Broken Tiles/Half_main.png", title: "Broken Tiles - Main" },
+          { type: "image", src: "images/Personal/20261211_Broken Tiles/2-a.png", title: "Broken Tiles - View 2A" },
+          { type: "image", src: "images/Personal/20261211_Broken Tiles/2-b.png", title: "Broken Tiles - View 2B" }
+        ]
+      },
       {
         id: "personal-windup",
         category: "PERSONAL",
@@ -2477,7 +2544,7 @@
       }
     };
 
-    const sectionIds = ["hero", "works", "project", "about"];
+    const sectionIds = ["hero", "works", "designer", "project", "about"];
     const projectHashPrefix = "#work/";
     const cardImageObserver = new IntersectionObserver((entries, observer) => {
       if (state.lightbox.open) return;
@@ -2493,6 +2560,7 @@
     const selectors = {
       allGrid: document.getElementById("allGrid"),
       allSentinel: document.getElementById("allSentinel"),
+      designerGrid: document.getElementById("designerGrid"),
       projectGrid: document.getElementById("projectGrid"),
       rankGrid: document.getElementById("rankGrid"),
       rankStatus: document.getElementById("rankStatus"),
@@ -2713,7 +2781,15 @@
     function renderAllStaticSections() {
       renderFeatured();
       renderRankGrid(getRankOrderedProjects());
+      renderDesignerSection();
       renderProjectSection();
+    }
+
+    function renderDesignerSection() {
+      selectors.designerGrid.innerHTML = getDesignerSectionProjects()
+        .map((project) => createProjectCard(project, { source: "designer" }))
+        .join("");
+      selectors.designerGrid.querySelectorAll("[data-project-id]").forEach(bindCardOpen);
     }
 
     function renderCategoryGrid(category, gridId, emptyId) {
@@ -2815,10 +2891,13 @@
     }
 
     function createProjectCard(project, options = {}) {
-      const rank = options.rank ? `<span class="absolute left-3 top-3 z-10 rounded bg-paper px-3 py-1 text-xs font-black text-ink">#${options.rank}</span>` : "";
-      const badge = getProjectBadge(project);
-      const badgeHtml = badge ? `<span class="absolute right-3 top-3 z-10 rounded bg-white px-3 py-1 text-xs font-black text-ink">${escapeHtml(badge)}</span>` : "";
       const source = options.source || "category";
+      const imageOnly = source === "designer";
+      const tag = imageOnly ? "button" : "article";
+      const buttonAttributes = imageOnly ? ` type="button" aria-label="${escapeAttribute(project.title)}"` : "";
+      const rank = options.rank ? `<span class="absolute left-3 top-3 z-10 rounded bg-paper px-3 py-1 text-xs font-black text-ink">#${options.rank}</span>` : "";
+      const badge = imageOnly ? "" : getProjectBadge(project);
+      const badgeHtml = badge ? `<span class="absolute right-3 top-3 z-10 rounded bg-white px-3 py-1 text-xs font-black text-ink">${escapeHtml(badge)}</span>` : "";
       const poster = getProjectPoster(project);
       const preview = window.portfolioMediaPreviews?.[poster];
       const dimensions = preview?.width ? ` width="${preview.width}" height="${preview.height}"` : "";
@@ -2829,7 +2908,7 @@
         : "";
 
       return `
-        <article class="portfolio-card ${options.extraClass || ""}" data-project-id="${escapeAttribute(project.id)}" data-open-source="${escapeAttribute(source)}"${aspect}>
+        <${tag} class="portfolio-card ${options.extraClass || ""}" data-project-id="${escapeAttribute(project.id)}" data-open-source="${escapeAttribute(source)}"${buttonAttributes}${aspect}>
           ${rank}
           ${badgeHtml}
           ${image}
@@ -2839,13 +2918,13 @@
               <p class="text-sm font-semibold">${escapeHtml(categoryMeta[project.category]?.folder || "")}</p>
             </div>
           </div>
-          <div class="card-overlay absolute inset-0"></div>
+          ${imageOnly ? "" : `<div class="card-overlay absolute inset-0"></div>
           <div class="card-copy absolute bottom-0 left-0 right-0 p-5">
             <p class="hover-date mb-2 text-xs font-semibold uppercase tracking-[.22em] text-gold">${formatDate(project.publishedAt)}</p>
             <h3 class="text-2xl font-black text-white">${escapeHtml(project.title)}</h3>
             <p class="mt-1 text-sm text-neutral-300">${escapeHtml(project.subtitle || categoryMeta[project.category]?.label || "")}</p>
-          </div>
-        </article>
+          </div>`}
+        </${tag}>
       `;
     }
 
@@ -2858,7 +2937,7 @@
         const source = card.dataset.openSource || "category";
         if (!project) return;
 
-        const projectSet = source === "project" ? getProjectSectionProjects() : getAllFilteredProjects();
+        const projectSet = getGalleryProjects(source);
         openLightbox(projectSet.some((item) => item.id === project.id) ? projectSet : projects, project.id, { mode: source });
       });
     }
@@ -2899,10 +2978,11 @@
       const project = findProject(location.hash.slice(projectHashPrefix.length));
       if (!project || project.category === "SKETCH") return false;
 
-      const section = isProjectSectionProject(project) ? "project" : "works";
-      const projectSet = section === "project" ? getProjectSectionProjects() : getAllFilteredProjects("ALL");
+      const section = project.category === "DESIGNER" ? "designer" : isProjectSectionProject(project) ? "project" : "works";
+      const mode = section === "works" ? "all" : section;
+      const projectSet = getGalleryProjects(mode, "ALL");
       showSection(section, { scrollTop: true, replaceHash: true });
-      openLightbox(projectSet, project.id, { mode: section === "project" ? "project" : "all" });
+      openLightbox(projectSet, project.id, { mode });
       return true;
     }
 
@@ -3520,9 +3600,21 @@
     }
 
     function getAllFilteredProjects(filter = state.allFilter) {
-      const works = projects.filter((project) => project.category !== "SKETCH" && !isProjectSectionProject(project));
+      const works = projects.filter((project) => project.category !== "SKETCH" && project.category !== "DESIGNER" && !isProjectSectionProject(project));
       const source = filter === "ALL" ? works : works.filter((project) => project.category === filter);
       return [...source].sort((a, b) => new Date(b.publishedAt) - new Date(a.publishedAt));
+    }
+
+    function getDesignerSectionProjects() {
+      return projects
+        .filter((project) => project.category === "DESIGNER")
+        .sort((a, b) => new Date(b.publishedAt) - new Date(a.publishedAt));
+    }
+
+    function getGalleryProjects(section, filter) {
+      if (section === "designer") return getDesignerSectionProjects();
+      if (section === "project") return getProjectSectionProjects();
+      return getAllFilteredProjects(filter);
     }
 
     function getProjectSectionProjects() {
