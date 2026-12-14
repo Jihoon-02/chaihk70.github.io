@@ -2212,6 +2212,7 @@
       {
         id: "designer-broken-tiles",
         category: "DESIGNER",
+        pinned: true,
         title: "Broken Tiles",
         subtitle: "Substance Designer",
         description: "오래된 바닥 타일의 마모와 파손을 표현한 머티리얼 스터디입니다. 팔각 타일과 작은 사각 타일이 반복되는 패턴에 색과 문양의 차이를 주고, 가는 균열부터 타일이 깨져 바탕이 드러난 부분까지 손상 정도에 따라 표면을 다듬었습니다. 파손부에 돌 부스러기와 낙엽을 더해 오래 방치된 바닥의 느낌을 살렸습니다.",
@@ -2225,6 +2226,23 @@
           { type: "image", src: "images/Personal/20261211_Broken Tiles/Half_main.png", title: "Broken Tiles - Main" },
           { type: "image", src: "images/Personal/20261211_Broken Tiles/2-a.png", title: "Broken Tiles - View 2A" },
           { type: "image", src: "images/Personal/20261211_Broken Tiles/2-b.png", title: "Broken Tiles - View 2B" }
+        ]
+      },
+      {
+        id: "designer-chain-mail",
+        category: "DESIGNER",
+        title: "Chain Mail",
+        subtitle: "Substance Designer",
+        description: "금속 고리가 서로 맞물려 반복되는 체인메일 재질입니다. 고리가 교차하는 부분의 높낮이와 금속 표면의 반사를 표현하고, 디스플레이스먼트 적용 전후를 비교해 고리의 입체감과 외곽 형태가 어떻게 달라지는지 보여줍니다.",
+        info: {
+          scope: "Procedural Chain Mail Material",
+          focus: "Interlocking Rings · Metal Response · Displacement"
+        },
+        publishedAt: "2026-12-14",
+        cover: "images/Personal/20261214_Chain Mail/Chain_Thumbnail.png",
+        media: [
+          { type: "image", src: "images/Personal/20261214_Chain Mail/Chain_a.png", title: "Chain Mail - With Displacement" },
+          { type: "image", src: "images/Personal/20261214_Chain Mail/Chain_b.png", title: "Chain Mail - Without Displacement" }
         ]
       },
       {
@@ -3668,7 +3686,7 @@
     function getDesignerSectionProjects() {
       return projects
         .filter((project) => project.category === "DESIGNER")
-        .sort((a, b) => new Date(b.publishedAt) - new Date(a.publishedAt));
+        .sort((a, b) => Number(Boolean(b.pinned)) - Number(Boolean(a.pinned)) || new Date(b.publishedAt) - new Date(a.publishedAt));
     }
 
     function getGalleryProjects(section, filter) {
