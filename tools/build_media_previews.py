@@ -33,8 +33,8 @@ def save_preview(data, kind):
 
 def build():
     html = (ROOT / "index.html").read_text(encoding="utf-8")
-    references = re.findall(r'\b(cover|poster|src|thumbnail):\s*"(images/[^"\n]+)"', html)
-    covers = {urlsplit(src).path for kind, src in references if kind in {"cover", "poster"}}
+    references = re.findall(r'\b(cover|hoverCover|poster|src|thumbnail):\s*"(images/[^"\n]+)"', html)
+    covers = {urlsplit(src).path for kind, src in references if kind in {"cover", "hoverCover", "poster"}}
     PREVIEWS.mkdir(parents=True, exist_ok=True)
     entries = {}
     by_path = {}

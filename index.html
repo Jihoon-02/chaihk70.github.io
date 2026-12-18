@@ -427,6 +427,17 @@
       filter: saturate(1.08) contrast(1.06);
     }
 
+    .portfolio-card .card-hover-image {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    @media (hover: hover) {
+      .portfolio-card:hover .card-hover-image.is-loaded {
+        opacity: 1;
+      }
+    }
+
     .designer-grid {
       display: grid;
       grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -2349,6 +2360,7 @@
         updatedAt: "2026-12-19",
         featured: true,
         cover: "images/Personal/20261125_The Last Harbor/Daylight_A.png?v=6f990bb98a59",
+        hoverCover: "images/Personal/20261125_The Last Harbor/Sunset_A.png?v=0daee5cb5d6d",
         media: [
           { type: "youtube", youtubeId: "UILWohVoe7w", title: "The Last Harbor - Sunset Portfolio Video" },
           { type: "image", src: "images/Personal/20261125_The Last Harbor/Desert_ex.png?v=20261201-205020", title: "The Last Harbor - Project Overview" },
@@ -3039,6 +3051,12 @@
       const image = poster
         ? `<img data-src="${escapeAttribute(preview?.cover || poster)}"${fallback}${dimensions} alt="${escapeAttribute(project.title)}" class="absolute inset-0 h-full w-full object-cover" decoding="async" onload="this.closest('.portfolio-card').style.setProperty('--thumbnail-aspect', this.naturalWidth / this.naturalHeight);" onerror="if (this.dataset.originalSrc) { const original = this.dataset.originalSrc; delete this.dataset.originalSrc; this.src = original; } else { this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden'); }">`
         : "";
+      const hoverPoster = project.hoverCover;
+      const hoverPreview = window.portfolioMediaPreviews?.[hoverPoster];
+      const hoverFallback = hoverPreview?.cover ? ` data-original-src="${escapeAttribute(hoverPoster)}"` : "";
+      const hoverImage = hoverPoster && window.matchMedia("(hover: hover)").matches
+        ? `<img data-src="${escapeAttribute(hoverPreview?.cover || hoverPoster)}"${hoverFallback} alt="" aria-hidden="true" class="card-hover-image absolute inset-0 h-full w-full object-cover" decoding="async" onload="this.classList.add('is-loaded')" onerror="if (this.dataset.originalSrc) { const original = this.dataset.originalSrc; delete this.dataset.originalSrc; this.src = original; } else { this.classList.remove('is-loaded'); }">`
+        : "";
 
       return `
         <${tag} class="portfolio-card ${options.extraClass || ""}" data-project-id="${escapeAttribute(project.id)}" data-open-source="${escapeAttribute(source)}"${buttonAttributes}${aspect}>
@@ -3051,6 +3069,7 @@
               <p class="text-sm font-semibold">${escapeHtml(categoryMeta[project.category]?.folder || "")}</p>
             </div>
           </div>
+          ${hoverImage}
           <div class="card-overlay absolute inset-0"></div>
           <div class="card-copy absolute bottom-0 left-0 right-0 p-5">
             <p class="hover-date mb-2 text-xs font-semibold uppercase tracking-[.22em] text-gold">${formatDate(project.publishedAt)}</p>
@@ -3064,8 +3083,9 @@
 
     function bindCardOpen(card) {
       card.dataset.bound = "true";
-      const image = card.querySelector("img[data-src]");
-      if (image && !state.lightbox.open) cardImageObserver.observe(image);
+      if (!state.lightbox.open) {
+        card.querySelectorAll("img[data-src]").forEach((image) => cardImageObserver.observe(image));
+      }
       card.addEventListener("click", () => {
         const project = findProject(card.dataset.projectId);
         const source = card.dataset.openSource || "category";
