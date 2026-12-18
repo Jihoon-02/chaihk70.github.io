@@ -2339,6 +2339,7 @@
           role: "Environment Art",
           scope: "Scene Composition · AI-Assisted Asset Creation · Materials · Lighting · Presentation",
           focus: "Scale · Density · Storytelling · Atmosphere",
+          aiUsage: "Asset Generation · Master Material Setup",
           pipeline: "Unreal Engine 5"
         },
         publishedAt: "2026-11-25",
@@ -2399,6 +2400,7 @@
         descriptionHtml: "다양한 환경에서 볼 수 있는 암석의 형태를 다룬 스컬프팅 스터디입니다. AI를 활용해 각 암석의 기본 형태를 구성한 뒤, <strong>실루엣과 덩어리 구조</strong>가 또렷하게 읽히도록 큰 면의 방향과 덩어리 사이의 높낮이를 다듬었습니다. 이후 층리와 균열, 풍화로 닳은 모서리 등 암석마다 다른 특징을 더해 <strong>실제 암석처럼 자연스러운 깊이감과 표면 디테일</strong>을 표현하고자 했습니다.",
         info: {
           role: "Environment Sculpting",
+          aiUsage: "Base Mesh Generation",
           pipeline: "3ds Max → ZBrush → Substance Painter → Marmoset"
         },
         publishedAt: "2026-10-25",
@@ -3436,6 +3438,7 @@
         role: project.info?.role || (isDesigner ? "Material Art" : "Full Pipeline"),
         scope: project.info?.scope || (isDesigner ? "Procedural Material Authoring" : "Modeling · Material Authoring · Lighting · Scene Composition"),
         focus: project.info?.focus || (isDesigner ? "Pattern · Surface Detail · Material Variation" : "Silhouette · Material Definition · Mood"),
+        aiUsage: project.info?.aiUsage || "None",
         software: isDesigner ? "Substance Designer" : (project.info?.pipeline || "3ds Max → ZBrush → Marmoset → Substance Painter → UE5")
       };
       selectors.lightboxInfo.innerHTML = `
@@ -3459,6 +3462,10 @@
           <div>
             <dt>${isDesigner ? "Software" : "Pipeline"}</dt>
             <dd>${escapeHtml(details.software)}</dd>
+          </div>
+          <div>
+            <dt>AI Usage</dt>
+            <dd>${escapeHtml(details.aiUsage)}</dd>
           </div>
         </dl>
       `;
