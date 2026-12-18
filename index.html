@@ -2049,7 +2049,7 @@
       const videos = [
         { id: "egbFWcBxmlk", poster: "images/Personal/20260302_Antique Fireplace/main.png" },
         { id: "UILWohVoe7w", poster: "images/Personal/20261125_The Last Harbor/Desert_main.png" },
-        { id: "8OaOjizhw_4", poster: "images/Personal/20261124_Medieval Carriage/Carriage_B.png" }
+        { id: "8OaOjizhw_4", poster: "images/Personal/20261124_Medieval Carriage/Carriage_B.png?v=f717dd729805" }
       ];
       const storageKey = "portfolio.hero.playedVideos";
       const hero = document.getElementById("hero");
@@ -2239,6 +2239,7 @@
           focus: "Interlocking Rings · Metal Response · Displacement"
         },
         publishedAt: "2026-12-14",
+        updatedAt: "2026-12-14",
         cover: "images/Personal/20261214_Chain Mail/Chain_Thumbnail.png?v=fa085fbbcfa7",
         media: [
           { type: "image", src: "images/Personal/20261214_Chain Mail/Chain_a.png?v=8fcc1dc7475a", title: "Chain Mail - With Displacement" },
@@ -2290,6 +2291,7 @@
           focus: "Button Tufting · Leather Grain · Displacement"
         },
         publishedAt: "2026-12-15",
+        updatedAt: "2026-12-14",
         cover: "images/Personal/20261215_Sofa/Sofa_Thumbnail.png?v=c8d612b8529b",
         media: [
           { type: "image", src: "images/Personal/20261215_Sofa/Sofa_a.png?v=22e1adb72d38", title: "Tufted Leather - With Displacement" },
@@ -2311,6 +2313,7 @@
           pipeline: "3D Max - RizomUv - Substance Painter - UE5"
         },
         publishedAt: "2026-09-02",
+        updatedAt: "2026-12-18",
         featured: true,
         cover: "images/Personal/20260902_WeIND UP/Thumbnail.png?v=9eb10640b78f",
         media: [
@@ -2343,6 +2346,7 @@
           pipeline: "Unreal Engine 5"
         },
         publishedAt: "2026-11-25",
+        updatedAt: "2026-12-09",
         featured: true,
         cover: "images/Personal/20261125_The Last Harbor/Desert_main.png",
         media: [
@@ -2377,13 +2381,14 @@
           pipeline: "3ds Max → ZBrush → Marvelous Designer → Substance Painter → Unreal Engine 5"
         },
         publishedAt: "2026-11-24",
+        updatedAt: "2026-12-19",
         featured: true,
-        cover: "images/Personal/20261124_Medieval Carriage/Carriage_B.png",
+        cover: "images/Personal/20261124_Medieval Carriage/Carriage_B.png?v=f717dd729805",
         media: [
           { type: "youtube", youtubeId: "8OaOjizhw_4", title: "Medieval Carriage - Portfolio Video" },
-          { type: "image", src: "images/Personal/20261124_Medieval Carriage/Carriage_A.png", title: "Medieval Carriage - View A" },
-          { type: "image", src: "images/Personal/20261124_Medieval Carriage/Carriage_B.png", title: "Medieval Carriage - View B" },
-          { type: "image", src: "images/Personal/20261124_Medieval Carriage/Carriage_C.png", title: "Medieval Carriage - View C" },
+          { type: "image", src: "images/Personal/20261124_Medieval Carriage/Carriage_A.png?v=d2698b7eeae1", title: "Medieval Carriage - View A" },
+          { type: "image", src: "images/Personal/20261124_Medieval Carriage/Carriage_B.png?v=f717dd729805", title: "Medieval Carriage - View B" },
+          { type: "image", src: "images/Personal/20261124_Medieval Carriage/Carriage_C.png?v=eaea0a8a1414", title: "Medieval Carriage - View C" },
           { type: "image", src: "images/Personal/20261124_Medieval Carriage/Carriage_main1.png", title: "Medieval Carriage - Render 1" },
           { type: "image", src: "images/Personal/20261124_Medieval Carriage/Carriage_main2.png", title: "Medieval Carriage - Render 2" },
           { type: "image", src: "images/Personal/20261124_Medieval Carriage/Carriage_under1.png", title: "Medieval Carriage - Undercarriage 1" },
@@ -2404,6 +2409,7 @@
           pipeline: "3ds Max → ZBrush → Substance Painter → Marmoset"
         },
         publishedAt: "2026-10-25",
+        updatedAt: "2026-12-09",
         featured: true,
         cover: "images/Personal/20261025_Rock Study/Rock3_A.png?v=86ad179abfc5",
         media: [
@@ -3764,18 +3770,18 @@
     }
 
     function getProjectBadge(project) {
+      if (isRecentProjectDate(project.updatedAt, 14)) return "UPDATE";
       const views = Number(project.views || 0);
       if (views >= 10) return String(views);
-      if (isNewProject(project.publishedAt)) return "NEW";
+      if (isRecentProjectDate(project.publishedAt, 30)) return "NEW";
       return "";
     }
 
-    function isNewProject(dateString) {
+    function isRecentProjectDate(dateString, days) {
       if (!dateString) return false;
-      const published = new Date(`${dateString}T00:00:00`);
-      const now = new Date();
-      const diff = now.getTime() - published.getTime();
-      return diff <= 30 * 24 * 60 * 60 * 1000;
+      const date = new Date(`${dateString}T00:00:00`);
+      const diff = Date.now() - date.getTime();
+      return diff >= 0 && diff <= days * 24 * 60 * 60 * 1000;
     }
 
     function getProjectPoster(project) {
