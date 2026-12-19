@@ -30,7 +30,7 @@
             paper: "#f4f0e8",
             mint: "#84dcc6",
             coral: "#ff715b",
-            gold: "#f5c451"
+            gold: "var(--accent)"
           },
           boxShadow: {
             soft: "0 20px 70px rgba(0,0,0,.36)"
@@ -44,6 +44,9 @@
     :root {
       color-scheme: dark;
       --header-height: 72px;
+      --accent: #d69a6a;
+      --accent-rgb: 214, 154, 106;
+      --accent-light: #f5d1b3;
     }
 
     * {
@@ -102,7 +105,7 @@
       font-weight: 900;
       letter-spacing: .28em;
       text-transform: uppercase;
-      color: rgba(255, 255, 255, .76);
+      color: #fff;
       text-shadow: 0 2px 18px rgba(0, 0, 0, .62);
       transition: color .2s ease;
     }
@@ -133,14 +136,14 @@
       bottom: .08rem;
       width: 0;
       height: 1px;
-      background: #27a9ff;
+      background: var(--accent);
       opacity: 0;
       transition: width .2s ease, opacity .2s ease;
     }
 
     .nav-link:hover,
     .nav-link.is-active {
-      color: #fff;
+      color: var(--accent);
       background: transparent;
     }
 
@@ -226,7 +229,7 @@
     }
 
     .hero-kicker {
-      color: #27a9ff;
+      color: var(--accent);
       font-size: .66rem;
       font-weight: 900;
       letter-spacing: .32em;
@@ -236,7 +239,7 @@
     .hero-title {
       margin-top: .55rem;
       font-family: "Barlow Condensed", Impact, "Arial Narrow", sans-serif;
-      color: #f4f0e8;
+      color: #fff;
       font-size: clamp(calc(4.6rem - 5pt), calc(9vw - 5pt), calc(9.4rem - 5pt));
       font-weight: 950;
       line-height: .86;
@@ -246,7 +249,7 @@
     }
 
     .hero-title span {
-      color: #27a9ff;
+      color: inherit;
     }
 
     .hero-signature {
@@ -274,10 +277,10 @@
 
     .hero-tools span {
       flex: 0 0 auto;
-      border: 1px solid rgba(39, 169, 255, .28);
-      background: rgba(3, 10, 16, .42);
+      border: 1px solid rgba(var(--accent-rgb), .28);
+      background: rgba(24, 15, 9, .42);
       padding: .46rem .82rem;
-      color: rgba(39, 169, 255, .9);
+      color: rgba(var(--accent-rgb), .9);
       font-size: .6rem;
       font-weight: 900;
       letter-spacing: .18em;
@@ -332,7 +335,7 @@
 
     .works-title {
       font-family: "Barlow Condensed", Impact, "Arial Narrow", sans-serif;
-      color: #f4f0e8;
+      color: var(--accent);
       font-size: clamp(calc(7.4rem - 25pt), calc(8.9vw - 25pt), calc(11.5rem - 25pt));
       font-weight: 900;
       line-height: .66;
@@ -341,7 +344,7 @@
     }
 
     .works-title span {
-      color: #27a9ff;
+      color: inherit;
     }
 
     .project-title {
@@ -356,7 +359,7 @@
     .works-head-line {
       height: 1px;
       margin-bottom: 2.4rem;
-      background: linear-gradient(90deg, rgba(39, 169, 255, .42), rgba(39, 169, 255, .05) 72%, transparent);
+      background: linear-gradient(90deg, rgba(var(--accent-rgb), .42), rgba(var(--accent-rgb), .05) 72%, transparent);
     }
 
     .works-count {
@@ -377,7 +380,7 @@
     }
 
     .works-count i {
-      color: #cf3c24;
+      color: var(--accent);
       font-style: normal;
     }
 
@@ -462,7 +465,7 @@
     }
 
     .designer-grid .portfolio-card:focus-visible {
-      outline: 2px solid #27a9ff;
+      outline: 2px solid var(--accent);
       outline-offset: -2px;
     }
 
@@ -513,9 +516,9 @@
       left: clamp(.4rem, 1vw, .8rem);
       z-index: 2;
       padding: .34rem .5rem;
-      border: 1px solid rgba(39, 169, 255, .45);
-      background: rgba(3, 9, 16, .88);
-      color: #bde5ff;
+      border: 1px solid rgba(var(--accent-rgb), .45);
+      background: rgba(24, 15, 9, .88);
+      color: var(--accent-light);
       font-size: .62rem;
       font-weight: 800;
       line-height: 1.1;
@@ -575,7 +578,7 @@
 
     .works-row .portfolio-card .hover-date,
     .designer-grid .portfolio-card .hover-date {
-      color: #27a9ff;
+      color: var(--accent);
     }
 
     .works-row .portfolio-card:hover img {
@@ -680,7 +683,7 @@
 
     .project-topbar .project-home-link {
       justify-self: center;
-      color: #27a9ff;
+      color: var(--accent);
     }
 
     .project-topbar .project-top-title {
@@ -789,7 +792,7 @@
     }
 
     .project-arrow:hover {
-      border-color: rgba(39, 169, 255, .7);
+      border-color: rgba(var(--accent-rgb), .7);
       background: rgba(0, 0, 0, .68);
       color: #fff;
     }
@@ -817,7 +820,7 @@
     }
 
     .project-info-kicker {
-      color: #27a9ff;
+      color: var(--accent);
       font-size: .62rem;
       font-weight: 900;
       letter-spacing: .24em;
@@ -905,7 +908,7 @@
     }
 
     .project-preview-list button.is-active {
-      border-color: #27a9ff;
+      border-color: var(--accent);
     }
 
     .project-preview-list button:not(.is-active) {
@@ -913,7 +916,7 @@
     }
 
     .project-preview-list button:hover {
-      border-color: rgba(39, 169, 255, .72);
+      border-color: rgba(var(--accent-rgb), .72);
       opacity: 1;
     }
 
@@ -1073,7 +1076,7 @@
 
     .about-kicker,
     .about-panel-kicker {
-      color: #27a9ff;
+      color: var(--accent);
       font-size: .66rem;
       font-weight: 900;
       letter-spacing: .32em;
@@ -1153,7 +1156,7 @@
       min-width: 0;
       margin-top: calc(clamp(1.75rem, 3vw, 2.5rem) + .66rem);
       border: 1px solid rgba(255, 255, 255, .12);
-      background: linear-gradient(140deg, rgba(9, 22, 28, .68), rgba(4, 6, 9, .74));
+      background: linear-gradient(140deg, rgba(27, 18, 12, .68), rgba(8, 6, 4, .74));
       padding: clamp(1.35rem, 2vw, 2.3rem);
       overflow: hidden;
     }
@@ -1172,7 +1175,7 @@
     }
 
     .about-info-row dt {
-      color: #27a9ff;
+      color: var(--accent);
       font-size: .58rem;
       font-weight: 900;
       letter-spacing: .22em;
@@ -1192,7 +1195,7 @@
     }
 
     .about-info-row button:hover {
-      color: #27a9ff;
+      color: var(--accent);
     }
 
     .about-tools {
@@ -1208,11 +1211,11 @@
     .about-education {
       margin-top: auto;
       padding-top: 1.05rem;
-      border-top: 1px solid rgba(39, 169, 255, .36);
+      border-top: 1px solid rgba(var(--accent-rgb), .36);
     }
 
     .about-education-kicker {
-      color: #27a9ff;
+      color: var(--accent);
       font-size: .62rem;
       font-weight: 900;
       letter-spacing: .32em;
