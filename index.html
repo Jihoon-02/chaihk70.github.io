@@ -1059,24 +1059,45 @@
       pointer-events: none;
     }
 
-    .about-layout {
-      --about-photo-width: clamp(28.25rem, 29.25vw, 34.75rem);
-      --about-copy-width: clamp(42.375rem, 43.875vw, 52.125rem);
-      --about-panel-height: clamp(31rem, 32vw, 38rem);
-      display: grid;
-      grid-template-columns: max-content minmax(16rem, 1fr);
-      align-items: start;
-      gap: clamp(1.5rem, 3vw, 3.5rem);
-      max-width: none;
-      padding-inline: clamp(1.25rem, 3vw, 4rem);
-    }
-
-    .about-left {
-      min-width: 0;
-    }
-
     #about.section-view {
-      padding-top: calc(var(--header-height) + 1.25rem);
+      scroll-margin-top: 0;
+      padding: 0;
+      overflow-wrap: anywhere;
+      font-family: Inter, Pretendard, system-ui, sans-serif;
+      line-height: 1.5;
+    }
+
+    /* Back the transparent navigation only while scrolling through About. */
+    #about::before {
+      content: "";
+      display: block;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      height: var(--header-height);
+      background: #020305;
+    }
+
+    /* Keep the profile independent of the external stylesheet's reset. */
+    :where(#about figure, #about p, #about dl, #about dd) {
+      margin: 0;
+    }
+
+    :where(#about) button {
+      max-width: 100%;
+      font-family: inherit;
+      background-color: transparent;
+      overflow-wrap: anywhere;
+      cursor: pointer;
+    }
+
+    .about-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2rem;
+      margin-inline: auto;
+      padding: 1.25rem clamp(1rem, 5vw, 1.45rem) 4rem;
+      container-type: inline-size;
     }
 
     .about-kicker,
@@ -1090,36 +1111,29 @@
     }
 
     .about-visual-row {
-      margin-top: clamp(1.75rem, 3vw, 2.5rem);
       display: grid;
-      grid-template-columns: var(--about-photo-width) var(--about-copy-width);
-      align-items: start;
-      gap: clamp(1.25rem, 2.5vw, 2.75rem);
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.25rem;
     }
 
     .about-photo-card {
-      width: var(--about-photo-width);
-      height: var(--about-panel-height);
-      aspect-ratio: 1920 / 2104;
-      overflow: hidden;
+      align-self: start;
+      width: 100%;
       border: 1px solid rgba(255, 255, 255, .12);
       background: #05070a;
     }
 
     .about-photo-card img {
-      width: 100%;
-      height: 100%;
       display: block;
+      width: 100%;
+      height: auto;
       object-fit: contain;
-      object-position: center;
     }
 
     .about-copy {
       display: flex;
       flex-direction: column;
-      width: var(--about-copy-width);
-      height: var(--about-panel-height);
-      max-width: none;
+      min-width: 0;
       color: rgba(255, 255, 255, .69);
       font-size: 1.05rem;
       line-height: 1.9;
@@ -1128,6 +1142,8 @@
     .about-copy > strong {
       display: block;
       margin-bottom: .65rem;
+      word-break: keep-all;
+      text-wrap: balance;
       color: rgba(244, 240, 232, .88);
       font-size: clamp(1.45rem, 2vw, 2.1rem);
       font-family: "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
@@ -1153,23 +1169,23 @@
       text-shadow: 0 0 14px rgba(255, 255, 255, .12);
     }
 
+    .about-copy > p:last-of-type {
+      margin-bottom: 1.25em;
+    }
+
     .about-profile-panel {
       display: flex;
       flex-direction: column;
-      width: 100%;
-      height: var(--about-panel-height);
       min-width: 0;
-      margin-top: calc(clamp(1.75rem, 3vw, 2.5rem) + .66rem);
       border: 1px solid rgba(255, 255, 255, .12);
       background: linear-gradient(140deg, rgba(27, 18, 12, .68), rgba(8, 6, 4, .74));
-      padding: clamp(1.35rem, 2vw, 2.3rem);
-      overflow: hidden;
+      padding: min(1.35rem, 5vw);
     }
 
     .about-info-row {
       display: grid;
-      grid-template-columns: 5rem minmax(0, 1fr);
-      gap: 1rem;
+      grid-template-columns: minmax(0, 1fr);
+      gap: .45rem;
       align-items: center;
       border-bottom: 1px solid rgba(255, 255, 255, .09);
       padding: 1.05rem 0;
@@ -1195,6 +1211,9 @@
     }
 
     .about-info-row button {
+      font: inherit;
+      padding: 0;
+      border: 0;
       color: rgba(244, 240, 232, .86);
       transition: color .2s ease;
     }
@@ -1204,7 +1223,7 @@
     }
 
     .about-tools {
-      padding-top: clamp(2rem, 4vw, 4rem);
+      padding-block: 2rem;
     }
 
     .about-back-button {
@@ -1274,7 +1293,7 @@
 
     .about-footer {
       width: min(42rem, calc(100% - 2rem));
-      margin: 4rem auto 0;
+      margin: 0 auto;
       border-top: 1px solid rgba(255, 255, 255, .10);
       padding-top: 1rem;
       color: rgba(255, 255, 255, .46);
@@ -1282,46 +1301,7 @@
       font-size: .82rem;
     }
 
-    @media (max-width: 1180px) {
-      .about-layout {
-        --about-photo-width: clamp(18rem, 31vw, 24rem);
-        --about-copy-width: clamp(27rem, 46.5vw, 36rem);
-        grid-template-columns: 1fr;
-        gap: 2.75rem;
-      }
-
-      .about-profile-panel {
-        margin-top: 0;
-      }
-    }
-
     @media (max-width: 1024px) {
-      .about-layout {
-        --about-photo-width: clamp(16rem, 32vw, 22rem);
-        --about-copy-width: clamp(24rem, 48vw, 33rem);
-        grid-template-columns: 1fr;
-        gap: 2.75rem;
-      }
-
-      .about-visual-row {
-        grid-template-columns: var(--about-photo-width) var(--about-copy-width);
-      }
-
-      .about-photo-card {
-        width: min(100%, 26rem);
-        height: auto;
-        aspect-ratio: 1920 / 2104;
-      }
-
-      .about-profile-panel {
-        height: auto;
-        margin-top: 0;
-      }
-
-      .about-copy {
-        height: auto;
-      }
-
       .rank-one,
       .rank-wide {
         grid-column: span 1;
@@ -1337,10 +1317,6 @@
 
       .section-view {
         padding-top: calc(var(--header-height) + 1rem);
-      }
-
-      #about.section-view {
-        padding-inline: clamp(1rem, 5vw, 1.45rem);
       }
 
       .portfolio-card {
@@ -1663,171 +1639,171 @@
       .hero-scroll {
         display: none;
       }
-
-      .about-visual-row {
-        width: 100%;
-        grid-template-columns: 1fr;
-        gap: 1rem;
-      }
-
-      .about-layout {
-        --about-photo-width: 100%;
-        --about-copy-width: 100%;
-        width: 100%;
-        padding-inline: 0;
-      }
-
-      .about-photo-card,
-      .about-copy,
-      .about-profile-panel {
-        width: 100%;
-        max-width: 100%;
-      }
-
-      .about-info-row {
-        grid-template-columns: 1fr;
-        gap: .45rem;
-      }
     }
 
-    @media (min-width: 769px) {
+    @media (min-width: 48.0625rem) {
       #about.section-view {
-        min-height: 100vh;
-        padding: var(--header-height) 0 0;
         display: flex;
-        align-items: center;
-        justify-content: center;
-        overflow: hidden;
+        flex-direction: column;
+        min-height: 100vh;
       }
 
+      /* Keep the original desktop proportions, but let all rows grow with the text. */
       .about-layout {
-        --about-frame-width: min(96vw, calc((100vh - var(--header-height)) * 1.7777777778));
-        --about-frame-height: calc(var(--about-frame-width) * .5625);
-        --about-photo-height: 36.75cqw;
-        --about-photo-width: 33.55cqw;
-        --about-content-gap: 3.1cqw;
-        width: var(--about-frame-width);
-        height: var(--about-frame-height);
-        aspect-ratio: 16 / 9;
-        display: grid;
-        grid-template-columns: minmax(0, 72.5%) minmax(0, 25.1%);
-        grid-template-rows: minmax(0, 1fr) auto;
-        align-items: start;
-        gap: 2.4%;
-        row-gap: 2.15cqw;
-        max-width: none;
-        margin: 0 auto;
-        padding: 3.1% 1.8%;
-        container-type: inline-size;
-        overflow: hidden;
+        --frame-width: min(96vw, max(85rem, calc((100vh - var(--header-height)) * 16 / 9)));
+        width: var(--frame-width);
+        margin-block: auto;
+        padding: clamp(1.25rem, 3vh, 3vw) calc(var(--frame-width) * .018);
+        grid-template-columns: minmax(0, 72.5%) minmax(0, 1fr);
+        column-gap: 2.4%;
+        row-gap: calc(var(--frame-width) * .03);
       }
 
-      .about-left {
-        display: grid;
-        grid-template-rows: auto var(--about-photo-height);
-        align-content: start;
-        row-gap: var(--about-content-gap);
-        height: auto;
-        min-width: 0;
+      .about-kicker,
+      .about-footer {
+        grid-column: 1 / -1;
       }
 
       .about-kicker,
       .about-panel-kicker {
-        font-size: clamp(.42rem, .55cqw, .66rem);
+        font-size: max(.5rem, .55cqw);
       }
 
       .about-visual-row {
-        height: var(--about-photo-height);
-        margin-top: 0;
-        grid-template-columns: minmax(0, var(--about-photo-width)) minmax(0, 1fr);
-        align-items: stretch;
+        grid-template-columns: minmax(0, 46.28%) minmax(0, 1fr);
         gap: 3%;
       }
 
-      .about-photo-card {
-        width: 100%;
-        height: 100%;
-        aspect-ratio: 1920 / 2104;
-      }
-
       .about-copy {
-        width: 100%;
-        height: 100%;
-        font-size: clamp(.78rem, .9cqw, 1.05rem);
+        font-size: max(.78rem, .9cqw);
         line-height: 1.72;
       }
 
       .about-copy > strong {
         margin-bottom: .65em;
-        font-size: clamp(1.1rem, 1.55cqw, 2.1rem);
+        font-size: max(1.1rem, 1.55cqw);
         line-height: 1.35;
       }
 
+      .about-copy > p + p {
+        margin-top: 1.35em;
+      }
+
       .about-profile-panel {
-        height: var(--about-photo-height);
-        margin-top: calc(var(--about-content-gap) + clamp(.42rem, .55cqw, .66rem));
-        padding: clamp(.9rem, 1.25cqw, 1.55rem);
+        padding: max(.9rem, 1.25cqw);
       }
 
       .about-info-row {
-        grid-template-columns: clamp(3.4rem, 4.2cqw, 5rem) minmax(0, 1fr);
-        gap: clamp(.5rem, .7cqw, 1rem);
-        padding: clamp(.52rem, .78cqw, 1.05rem) 0;
+        grid-template-columns: max(3.4rem, 4.2cqw) minmax(0, 1fr);
+        gap: max(.5rem, .7cqw);
+        padding: max(.52rem, .78cqw) 0;
       }
 
       .about-info-row dt {
-        font-size: clamp(.42rem, .48cqw, .58rem);
+        font-size: max(.48rem, .48cqw);
       }
 
       .about-info-row dd {
-        font-size: clamp(.68rem, .74cqw, .95rem);
+        font-size: max(.7rem, .74cqw);
         line-height: 1.5;
       }
 
       .about-tools {
-        padding-top: clamp(1rem, 2.25cqw, 3rem);
+        padding-block: max(1rem, 2.25cqw) max(1rem, 1cqw);
       }
 
       .about-tool-list {
-        margin-top: clamp(.45rem, .65cqw, 1rem);
-        gap: clamp(.25rem, .32cqw, .48rem);
+        margin-top: max(.45rem, .65cqw);
+        gap: max(.25rem, .32cqw);
       }
 
       .about-tool-list span {
-        padding: clamp(.34rem, .42cqw, .54rem) clamp(.52rem, .62cqw, .8rem);
-        font-size: clamp(.48rem, .52cqw, .66rem);
+        padding: max(.34rem, .42cqw) max(.52rem, .62cqw);
+        font-size: max(.5rem, .52cqw);
+      }
+
+      #about .about-back-button {
+        font-size: max(.7rem, .7cqw);
+        line-height: 1.35;
+        padding: .65em 1.3em;
+        margin-bottom: .4cqw;
       }
 
       .about-education {
-        padding-top: clamp(.7rem, .9cqw, 1.05rem);
+        padding-top: max(.7rem, .9cqw);
       }
 
       .about-education-kicker {
-        font-size: clamp(.42rem, .52cqw, .62rem);
+        font-size: max(.5rem, .52cqw);
       }
 
       .about-education-main {
-        margin-top: clamp(.45rem, .65cqw, .75rem);
-        font-size: clamp(.68rem, .76cqw, .92rem);
+        margin-top: max(.45rem, .65cqw);
+        font-size: max(.68rem, .76cqw);
         line-height: 1.35;
       }
 
       .about-education-main strong {
-        font-size: clamp(1rem, 1.25cqw, 1.5rem);
+        font-size: max(1rem, 1.25cqw);
       }
 
       .about-education-sub {
-        font-size: clamp(.58rem, .66cqw, .8rem);
+        font-size: max(.6rem, .66cqw);
       }
 
       .about-footer {
-        grid-column: 1 / -1;
-        align-self: end;
-        justify-self: center;
-        width: min(44cqw, 42rem);
-        margin: 0 auto;
-        padding-top: clamp(.6rem, .72cqw, 1rem);
-        font-size: clamp(.58rem, .66cqw, .82rem);
+        width: 40cqw;
+        margin-top: clamp(0px, calc(100vh - var(--header-height) - 51cqw), 5cqw);
+        padding-top: max(.6rem, .72cqw);
+        font-size: max(.6rem, .66cqw);
+      }
+    }
+
+    @media (min-width: 48.0625rem) and (max-height: 45rem) {
+      .about-layout {
+        padding-block: 1rem;
+        row-gap: 1rem;
+      }
+
+      .about-copy {
+        line-height: 1.6;
+      }
+
+      .about-copy > p + p {
+        margin-top: 1em;
+      }
+    }
+
+    @media (min-width: 48.0625rem) and (max-width: 75rem) {
+      .about-layout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .about-visual-row {
+        grid-template-columns: minmax(0, 39%) minmax(0, 1fr);
+      }
+
+      .about-profile-panel {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 4%;
+        padding: 2cqw;
+      }
+
+      .about-profile-panel dl {
+        grid-row: span 2;
+      }
+
+      .about-tools {
+        padding-top: 0;
+      }
+
+      .about-back-button {
+        justify-self: start;
+      }
+
+      .about-footer {
+        margin-top: 0;
       }
     }
   </style>
@@ -1918,11 +1894,10 @@
 
     <section id="about" class="section-view editorial-section">
       <div class="about-layout">
-        <div class="about-left">
-          <p class="about-kicker">About</p>
-          <div class="about-visual-row">
+        <p class="about-kicker">About</p>
+        <div class="about-visual-row">
           <figure class="about-photo-card">
-            <img src="images/About/Me.jpg" alt="Jihoon Choi portrait" loading="lazy" decoding="async">
+            <img src="images/About/Me.jpg" width="1920" height="2104" alt="Jihoon Choi portrait" loading="lazy" decoding="async">
           </figure>
           <div class="about-copy">
             <strong>디테일을 통해 게임 세계에 설득력을 더하는<br>3D 배경 아티스트입니다.</strong>
@@ -1935,7 +1910,6 @@
               <p class="about-education-main"><span class="about-education-year">2021 - 2027</span><strong>Korea Aerospace University</strong></p>
               <p class="about-education-sub">School of Aerospace and Mechanical Engineering</p>
             </div>
-          </div>
           </div>
         </div>
 
@@ -1987,7 +1961,7 @@
         </footer>
       </div>
 
-      <div class="hidden" aria-hidden="true">
+      <div class="hidden" hidden aria-hidden="true">
         <div>
           <p class="text-sm font-semibold uppercase tracking-[.32em] text-coral">About</p>
           <h2 class="mt-3 text-5xl font-black leading-none text-paper sm:text-7xl">Jihoon Choi</h2>
