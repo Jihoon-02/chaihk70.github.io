@@ -1,0 +1,7 @@
+# Keep unused render variants in Git without publishing them to GitHub Pages.
+exclude:
+  - "images/Personal/20261125_The Last Harbor/Desert_main.png"
+  - "images/Personal/20261125_The Last Harbor/Desert_a.png"
+  - "images/Personal/20261125_The Last Harbor/Desert_b.png"
+  - "images/Personal/20261125_The Last Harbor/Desert_c.png"
+  - "images/Personal/20261125_The Last Harbor/Desert_e.png"
