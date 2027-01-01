@@ -619,12 +619,18 @@
       transform: scale(1.38);
     }
 
-    .works-row .portfolio-card[data-project-id="personal-siege-tower"] img,
+    .works-row .portfolio-card[data-project-id="personal-siege-tower"] img {
+      transform: scale(1.2);
+    }
+
+    .works-row .portfolio-card[data-project-id="personal-siege-tower"]:hover img {
+      transform: scale(1.23);
+    }
+
     .works-row .portfolio-card[data-project-id="personal-medieval-carriage"] img {
       transform: scale(1);
     }
 
-    .works-row .portfolio-card[data-project-id="personal-siege-tower"]:hover img,
     .works-row .portfolio-card[data-project-id="personal-medieval-carriage"]:hover img {
       transform: scale(1.025);
     }
@@ -1381,6 +1387,11 @@
       .works-row .portfolio-card[data-project-id] img,
       .works-row .portfolio-card[data-project-id]:hover img {
         transform: scale(1);
+      }
+
+      .works-row .portfolio-card[data-project-id="personal-siege-tower"] img,
+      .works-row .portfolio-card[data-project-id="personal-siege-tower"]:hover img {
+        transform: scale(1.2);
       }
 
       .works-row .portfolio-card[data-project-id="personal-rust-haven"] img,
@@ -2425,6 +2436,7 @@
             <a class="text-gold underline underline-offset-4" href="https://www.artstation.com/artwork/nJOOdX" target="_blank" rel="noopener noreferrer">ArtStation에서 원작 보기 ↗</a>
           </span>`,
         info: {
+          period: "2 Weeks",
           role: "Full Pipeline",
           scope: "Modeling · Material Authoring · Lighting · Scene Composition",
           focus: "Silhouette · Texture Count Optimization · Material-Specific Detailing",
